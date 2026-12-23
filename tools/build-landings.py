@@ -39,8 +39,8 @@ def faq_ld(items):
         {'@type': 'Question', 'name': strip_tags(q), 'acceptedAnswer': {'@type': 'Answer', 'text': strip_tags(a)}} for q, a in items]}
 
 
-OLD_HINT = 'Напишите в одну строку, что беспокоит, — или просто оставьте контакт.'
-ADS_HINT = 'Оставьте имя, контакт и пару слов о том, что беспокоит. Отвечу сама в течение суток.'
+OLD_HINT = 'Напишите в одну строку, что беспокоит.'
+ADS_HINT = 'Оставьте имя, контакт и коротко укажите тему встречи.'
 AFTER_SEND = 'После отправки я напишу вам в течение суток и предложу время для встречи по видеосвязи. Платить заранее не нужно.'
 SAFETY = 'Если подавленность сильная и долгая или появляются мысли о том, что жить не хочется, пожалуйста, обратитесь к врачу. Если совсем тяжело прямо сейчас — позвоните по номеру 112 или в телефон доверия вашего города.'
 
@@ -48,12 +48,12 @@ SAFETY = 'Если подавленность сильная и долгая и�
 def lead_section(source, hint, ph=None, ads=False, note=None, adult=None):
     if ads:
         hint = ADS_HINT
-        msg_label = 'Что вас беспокоит (пара слов)'
+        msg_label = 'Что вас беспокоит (можно одним словом)'
         msg_ph = ph or 'Например: хочу разобраться, что со мной происходит'
         after = f'\n                <p class="lead-after">{AFTER_SEND}</p>'
     else:
-        msg_label = 'С каким вопросом хотите прийти <small>(по желанию)</small>'
-        msg_ph = 'Пара слов, без подробностей'
+        msg_label = 'С каким вопросом хотите прийти (можно одним словом)'
+        msg_ph = 'Можно без подробностей'
         after = ''
     return f'''    <section class="lead-section" id="zapis">
         <div class="lead-card lead-card-top">
@@ -73,7 +73,8 @@ def lead_section(source, hint, ph=None, ads=False, note=None, adult=None):
                 <a class="lead-alt-bot" href="https://t.me/Psyholog_Zolotova_bot?start=site" target="_blank" rel="noopener noreferrer">или записаться через бота</a>
             </div>
 
-            <form class="lead-form" data-lead-form="{html.escape(source)}">
+            <p class="lead-fallback">Если форма не открывается, <a href="https://t.me/Kamila_Zolotova">напишите в Telegram</a> или <a href="tel:+79099030000">позвоните</a>.</p>
+            <form class="lead-form" method="post" style="display:none" data-lead-form="{html.escape(source)}">
                 <label class="lead-field">
                     <span>Как к вам обращаться</span>
                     <input type="text" name="name" autocomplete="name" placeholder="Имя" required>
@@ -84,13 +85,13 @@ def lead_section(source, hint, ph=None, ads=False, note=None, adult=None):
                 </label>
                 <label class="lead-field">
                     <span>{msg_label}</span>
-                    <input type="text" name="message" maxlength="300" placeholder="{html.escape(msg_ph)}">
+                    <input type="text" name="message" required maxlength="300" placeholder="{html.escape(msg_ph)}">
                 </label>
                 <input type="text" name="website" class="lead-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <p class="lead-error" role="alert" hidden></p>
                 <label class="lead-agree"><input type="checkbox" name="adult" required> <span>{adult or 'Мне есть 18 лет, и я понимаю, что после знакомства сессии платные'}</span></label>
                 <label class="lead-agree"><input type="checkbox" name="agree" required> <span>Даю <a href="soglasie.html" target="_blank">согласие на обработку персональных данных</a> и принимаю <a href="privacy.html" target="_blank">политику конфиденциальности</a></span></label>
-                <button type="submit" class="lead-submit">Отправить</button>{after}
+                <button disabled type="submit" class="lead-submit">Отправить</button>{after}
             </form>
             <div class="lead-success" role="status" hidden>
                 <div class="lead-success-icon">✓</div>
@@ -291,7 +292,7 @@ def page(slug, title, description, hero, body, faq=None, service=None, lead=None
 
     <script src="js/nav.js?v=2026102402"></script>
     <script src="js/faq.js"></script>
-    <script src="js/lead-form.js?v=20261107"></script>
+    <script src="js/lead-form.js?v=20261223"></script>
     <script src="js/metrika-goals.js?v=2026102701"></script>
     <script src="js/cookie-consent.js?v={'20261106' if ads else '20261024'}"></script>
 </body>
@@ -593,7 +594,7 @@ pages['psiholog-pri-panike.html'] = page(
      'lead': 'Когда внезапно колотится сердце, не хватает воздуха и страшно, что это повторится, — жизнь начинает сужаться. Вместе разберёмся, что поддерживает панику, и шаг за шагом вернём вам свободу.',
      'price': PRICE_LINE},
     pa_body, faq=pa_faq, photo='kamila-27.webp', preload_photo=True,
-    lead=('Страница "Паника"', 'Напишите в одну строку, что беспокоит, — или просто оставьте контакт.'),
+    lead=('Страница "Паника"', 'Напишите в одну строку, что беспокоит.'),
     service=service_ld('Помощь психолога при панике', 'psiholog-pri-panike.html', 'Онлайн-консультации психолога при панике методами КПТ и ДПДГ (EMDR).'))
 
 # ---------------------------------------------------------------- Выгорание
@@ -700,7 +701,7 @@ pages['kpt-psiholog-onlayn.html'] = page(
      'lead': 'КПТ — понятный и структурный подход: разбираемся, как мысли, чувства и поступки влияют друг на друга, и учимся находить реакции, которые помогают, а не мешают жить.',
      'price': PRICE_LINE},
     kpt_body, faq=kpt_faq, photo='kamila-19.webp', preload_photo=True,
-    lead=('Страница "КПТ"', 'Напишите в одну строку, что беспокоит, — или просто оставьте контакт.'),
+    lead=('Страница "КПТ"', 'Напишите в одну строку, что беспокоит.'),
     service=service_ld('Консультации КПТ-психолога онлайн', 'kpt-psiholog-onlayn.html', 'Онлайн-консультации психолога в когнитивно-поведенческом подходе (КПТ).'))
 
 # ---------------------------------------------------------------- ДПДГ (EMDR)
@@ -753,7 +754,7 @@ pages['dpdg-emdr.html'] = page(
      'lead': 'Метод для переживаний, которые "застряли": прошло время, а воспоминание по-прежнему отзывается острой реакцией. ДПДГ помогает пережить это иначе — без подробного пересказа и многолетнего анализа прошлого.',
      'price': PRICE_LINE},
     dpdg_body, faq=dpdg_faq, photo='kamila-6.webp', preload_photo=True,
-    lead=('Страница "ДПДГ (EMDR)"', 'Напишите в одну строку, с чем хотите поработать, — или просто оставьте контакт.'),
+    lead=('Страница "ДПДГ (EMDR)"', 'Напишите в одну строку, с чем хотите поработать.'),
     service=service_ld('ДПДГ (EMDR) онлайн', 'dpdg-emdr.html', 'Онлайн-консультации психолога методом ДПДГ (EMDR).'))
 
 # ---------------------------------------------------------------- Образование
@@ -869,8 +870,9 @@ ot_body += section(f'''            <h2>Как проходит работа</h2>
     ('Пробуем новое', 'На встречах разбираем конкретные ситуации, а между ними пробуем новые способы общаться дома.'),
     ('Подводим итоги', 'Закрепляем то, что помогло, и решаем, нужны ли ещё встречи.'),
 ])}''', alt=True)
-ot_body += section(f'''            <h2>Почитать об отношениях</h2>
+ot_body += section(f'''            <h2>Консультации и статьи об отношениях</h2>
 {links([
+    ('psiholog-dlya-muzhchin.html', 'Индивидуальные консультации для мужчин об отношениях'),
     ('articles/tikhaya-agressiya-kak-podavlennoe-chuvstvo-viny-razrushaet-otnosheniya-s-blizkimi-65f1.html', 'Тихая агрессия: как подавленное чувство вины разрушает отношения с близкими'),
     ('articles/emotsionalnye-kacheli-ili-lyubov-kak-otlichit-zavisimost-ot-privyazannosti-9443.html', 'Эмоциональные качели или любовь? Как отличить привязанность'),
     ('articles/finansovye-konflikty-v-pare.html', 'Финансовые конфликты в паре: кто платит и почему это не про деньги'),
@@ -880,8 +882,8 @@ pages['psiholog-po-otnosheniyam.html'] = page(
     'psiholog-po-otnosheniyam.html',
     'Психолог по отношениям онлайн: для пары и себя | Камила Золотова',
     'Психолог по отношениям онлайн: консультация для пары (90 минут, 7 800 ₽) и индивидуальная (50 минут, 5 000 ₽). Ссоры, холод, недоверие, сомнения «быть вместе или расстаться». Знакомство 20 минут.',
-    {'tag': 'Психолог по отношениям · для пары и индивидуально', 'h1': 'Избавиться от постоянных ссор: психолог по отношениям онлайн',
-     'lead': 'Постоянные ссоры, холод, недоверие или сомнения, быть ли вместе. Я семейный психолог с переподготовкой, работаю онлайн из любого города. На встречах мы добиваемся, чтобы вы говорили о важном без обвинений, слышали друг друга и принимали решение спокойно, без давления, вдвоём или сначала по отдельности.',
+    {'tag': 'Камила Золотова · семейный психолог', 'h1': 'Психолог по отношениям онлайн',
+     'lead': 'Каждый разговор заканчивается ссорой? Разберём, с чего начинается конфликт и как говорить о важном без обвинений. Можно прийти вдвоём или самостоятельно.',
      'price': '<strong>Знакомство 20 минут</strong> · далее 5&nbsp;000&nbsp;₽ за 50&nbsp;минут · для пары 90&nbsp;минут — 7&nbsp;800&nbsp;₽ · онлайн'},
     ot_body, faq=ot_faq, photo='kamila-39.webp', preload_photo=True, ads=True,
     lead=('Страница "Отношения"', OLD_HINT, 'Например: ссоры с партнёром'),
@@ -1275,7 +1277,7 @@ pages['superviziya.html'] = page(
      'price': SV_PRICE_LINE, 'cta': 'Записаться на супервизию', 'second_href': '#voprosy', 'second_text': 'Вопросы и ответы'},
     sv_body, faq=sv_faq, photo='psikholog-face-03.jpg', preload_photo=True,
     lead_kw={'note': 'Расскажите, что хотите разобрать, и я предложу время. Отвечу сама в течение суток. Стоимость — 2 000 ₽ за 50 минут.', 'adult': 'Мне есть 18 лет, и я понимаю, что супервизия платная'},
-    lead=('Страница "Супервизия"', 'Напишите в одну строку, что хотите разобрать, — или просто оставьте контакт.'),
+    lead=('Страница "Супервизия"', 'Напишите в одну строку, что хотите разобрать.'),
     service={'@type': 'Service', 'name': 'Супервизия для психологов онлайн', 'serviceType': 'Супервизия', 'description': 'Индивидуальная онлайн-супервизия для психологов и консультантов.',
              'url': SITE + 'superviziya.html', 'areaServed': 'Россия', 'availableChannel': {'@type': 'ServiceChannel', 'name': 'Онлайн, видеосвязь'},
              'provider': {'@type': 'Person', 'name': 'Камила Золотова', 'jobTitle': 'Психолог, магистр психологии', 'url': SITE + 'about.html'},

@@ -161,7 +161,7 @@
     
     <link rel="stylesheet" href="css/fonts.css?v=2026102510">
     <link rel="stylesheet" href="css/styles.css?v=2026102703">
-    <link rel="stylesheet" href="css/index.css?v=20261108">
+    <link rel="stylesheet" href="css/index.css?v=20261223">
     <link rel="stylesheet" href="css/footer.css">
     <link rel="stylesheet" href="css/lead-form.css?v=20261108">
 </head>
@@ -191,10 +191,10 @@
     <section class="hero">
         <div class="hero-content">
             <div class="hero-text">
-                <div class="hero-badge">Онлайн-консультации · КПТ · EMDR (ДПДГ)</div>
+                <div class="hero-badge">Камила Золотова · КПТ · EMDR (ДПДГ)</div>
                 <h1>Психолог онлайн: чтобы жить <span>без постоянной тревоги и паники</span></h1>
                 <p class="hero-location">Консультации по видеосвязи — из любого города и страны</p>
-                <p class="hero-subtitle">На встречах мы добиваемся, чтобы вы лучше спали, быстрее выходили из тревожных мыслей, расслаблялись и возвращались к делам, которые откладывали. Работаю методами КПТ и EMDR — бережными, хорошо изученными подходами.</p>
+                <p class="hero-subtitle">Когда тревога мешает уснуть, сосредоточиться или решиться на важный шаг, бывает трудно понять, с чего начать. На встречах мы разберём, что усиливает вашу тревогу, и подберём способы справляться с ней в повседневной жизни.</p>
                 <p class="hero-price"><strong>Знакомство 20 минут</strong> · далее 5&nbsp;000&nbsp;₽ за 50&nbsp;минут</p>
                 <div class="hero-buttons">
                     <a href="#zapis" class="btn-primary">Записаться на консультацию</a>
@@ -453,24 +453,25 @@
                 <p class="lead-note">Знакомство — 20 минут: расскажете, с чем пришли, а я объясню, как проходит работа. Дальше сессии платные. Ни к чему не обязывает.</p>
             </div>
 
-            <form class="lead-form" data-lead-form="Форма на главной">
+            <p class="lead-fallback">Если форма не открывается, <a href="https://t.me/Kamila_Zolotova">напишите в Telegram</a> или <a href="tel:+79099030000">позвоните</a>.</p>
+            <form class="lead-form" method="post" style="display:none" data-lead-form="Форма на главной">
                 <label class="lead-field">
                     <span>Как к вам обращаться</span>
                     <input type="text" name="name" autocomplete="name" placeholder="Имя" required>
                 </label>
                 <label class="lead-field">
                     <span>Как с вами связаться</span>
-                    <input type="text" name="contact" autocomplete="tel" inputmode="email" placeholder="Телефон, @username или e-mail" required>
+                    <input type="text" name="contact" autocomplete="on" placeholder="Телефон, @username или e-mail" required>
                 </label>
                 <label class="lead-field">
-                    <span>С каким вопросом хотите прийти <small>(по желанию)</small></span>
-                    <input type="text" name="message" maxlength="300" placeholder="Например: тревога перед сном, не могу расслабиться">
+                    <span>С каким вопросом хотите прийти (можно одним словом)</span>
+                    <input type="text" name="message" required maxlength="300" placeholder="Например: тревога перед сном, не могу расслабиться">
                 </label>
                 <input type="text" name="website" class="lead-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <p class="lead-error" role="alert" hidden></p>
                 <label class="lead-agree"><input type="checkbox" name="adult" required> <span>Мне есть 18 лет, и я понимаю, что после знакомства сессии платные</span></label>
                 <label class="lead-agree"><input type="checkbox" name="agree" required> <span>Даю <a href="soglasie.html" target="_blank">согласие на обработку персональных данных</a> и принимаю <a href="privacy.html" target="_blank">политику конфиденциальности</a></span></label>
-                <button type="submit" class="lead-submit">Отправить</button>
+                <button disabled type="submit" class="lead-submit">Отправить</button>
             </form>
             <div class="lead-success" role="status" hidden>
                 <div class="lead-success-icon">✓</div>
@@ -512,7 +513,7 @@
         </div>
     </footer>
     <script src="js/nav.js?v=2026102402"></script>
-    <script src="js/lead-form.js?v=20261107"></script>
+    <script src="js/lead-form.js?v=20261223"></script>
     <script src="js/metrika-goals.js?v=2026102701"></script>
     <script src="js/cookie-consent.js?v=20261024"></script>
 

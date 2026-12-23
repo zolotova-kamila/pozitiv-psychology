@@ -173,7 +173,8 @@
                 <h2>Форма записи</h2>
                 <p>Напишите в одну строку, что вас беспокоит. Отвечу сама в течение суток.</p>
                 
-                <form id="contactForm" data-lead-form="Страница &quot;Контакты&quot;">
+                <p class="lead-fallback">Если форма не открывается, <a href="https://t.me/Kamila_Zolotova">напишите в Telegram</a> или <a href="tel:+79099030000">позвоните</a>.</p>
+                <form id="contactForm" method="post" style="display:none" data-lead-form="Страница &quot;Контакты&quot;">
                     <div class="form-group">
                         <label for="name">Ваше имя</label>
                         <input type="text" id="name" name="name" placeholder="Как к вам обращаться" required>
@@ -181,12 +182,12 @@
 
                     <div class="form-group">
                         <label for="contact">Контакт для связи</label>
-                        <input type="text" id="contact" name="contact" autocomplete="tel" placeholder="Телефон, @username в Telegram или e-mail" required>
+                        <input type="text" id="contact" name="contact" autocomplete="on" placeholder="Телефон, @username в Telegram или e-mail" required>
                     </div>
 
                     <div class="form-group">
-                        <label for="source">Откуда узнали обо мне</label>
-                        <select id="source" name="source" required>
+                        <label for="source">Откуда узнали обо мне (по желанию)</label>
+                        <select id="source" name="source">
                             <option value="">Выберите источник</option>
                             <option value="Сайт">Сайт / Поиск</option>
                             <option value="VK">VK / Дзен</option>
@@ -198,15 +199,15 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="message">Кратко о запросе <small>(по желанию)</small></label>
-                        <textarea id="message" name="message" rows="4" placeholder="Пара слов о запросе, например: тревога, отношения, выгорание"></textarea>
+                        <label for="message">Кратко о запросе</label>
+                        <textarea id="message" name="message" required rows="4" placeholder="Пара слов о запросе, например: тревога, отношения, выгорание"></textarea>
                     </div>
 
                     <input type="text" name="website" class="lead-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
                     <p class="lead-error" role="alert" hidden></p>
                     <label class="lead-agree"><input type="checkbox" name="adult" required> <span>Мне есть 18 лет, и я понимаю, что после знакомства сессии платные</span></label>
                 <label class="lead-agree"><input type="checkbox" name="agree" required> <span>Даю <a href="soglasie.html" target="_blank">согласие на обработку персональных данных</a> и принимаю <a href="privacy.html" target="_blank">политику конфиденциальности</a></span></label>
-                    <button type="submit" class="btn-submit">Отправить заявку</button>
+                    <button disabled type="submit" class="btn-submit">Отправить заявку</button>
                 </form>
                 <div class="lead-success" role="status" hidden>
                     <div class="lead-success-icon">✓</div>
@@ -280,7 +281,7 @@
     </footer>
 
     <script src="js/nav.js?v=2026102402"></script>
-    <script src="js/lead-form.js?v=20261107"></script>
+    <script src="js/lead-form.js?v=20261223"></script>
     <script src="js/metrika-goals.js?v=2026102701"></script>
     <script src="js/cookie-consent.js?v=20261024"></script>
 </body>

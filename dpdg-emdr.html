@@ -288,7 +288,7 @@
         <div class="lead-card lead-card-top">
             <div class="lead-intro">
                 <div class="section-title">Записаться на встречу</div>
-                <p class="lead-hint">Напишите в одну строку, с чем хотите поработать, — или просто оставьте контакт.</p>
+                <p class="lead-hint">Напишите в одну строку, с чем хотите поработать.</p>
                 <p class="lead-note">Знакомство — 20 минут: расскажете, с чем пришли, а я объясню, как проходит работа. Дальше сессии платные. Отвечу сама в течение суток, а встретиться, как правило, можно в течение 2–3 дней.</p>
             </div>
 
@@ -302,7 +302,8 @@
                 <a class="lead-alt-bot" href="https://t.me/Psyholog_Zolotova_bot?start=site" target="_blank" rel="noopener noreferrer">или записаться через бота</a>
             </div>
 
-            <form class="lead-form" data-lead-form="Страница &quot;ДПДГ (EMDR)&quot;">
+            <p class="lead-fallback">Если форма не открывается, <a href="https://t.me/Kamila_Zolotova">напишите в Telegram</a> или <a href="tel:+79099030000">позвоните</a>.</p>
+            <form class="lead-form" method="post" style="display:none" data-lead-form="Страница &quot;ДПДГ (EMDR)&quot;">
                 <label class="lead-field">
                     <span>Как к вам обращаться</span>
                     <input type="text" name="name" autocomplete="name" placeholder="Имя" required>
@@ -312,14 +313,14 @@
                     <input type="text" name="contact" autocomplete="on" placeholder="Телефон, @username или e-mail" required>
                 </label>
                 <label class="lead-field">
-                    <span>С каким вопросом хотите прийти <small>(по желанию)</small></span>
-                    <input type="text" name="message" maxlength="300" placeholder="Пара слов, без подробностей">
+                    <span>С каким вопросом хотите прийти (можно одним словом)</span>
+                    <input type="text" name="message" required maxlength="300" placeholder="Можно без подробностей">
                 </label>
                 <input type="text" name="website" class="lead-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <p class="lead-error" role="alert" hidden></p>
                 <label class="lead-agree"><input type="checkbox" name="adult" required> <span>Мне есть 18 лет, и я понимаю, что после знакомства сессии платные</span></label>
                 <label class="lead-agree"><input type="checkbox" name="agree" required> <span>Даю <a href="soglasie.html" target="_blank">согласие на обработку персональных данных</a> и принимаю <a href="privacy.html" target="_blank">политику конфиденциальности</a></span></label>
-                <button type="submit" class="lead-submit">Отправить</button>
+                <button disabled type="submit" class="lead-submit">Отправить</button>
             </form>
             <div class="lead-success" role="status" hidden>
                 <div class="lead-success-icon">✓</div>
@@ -354,7 +355,7 @@
 
     <script src="js/nav.js?v=2026102402"></script>
     <script src="js/faq.js"></script>
-    <script src="js/lead-form.js?v=20261107"></script>
+    <script src="js/lead-form.js?v=20261223"></script>
     <script src="js/metrika-goals.js?v=2026102701"></script>
     <script src="js/cookie-consent.js?v=20261024"></script>
 </body>

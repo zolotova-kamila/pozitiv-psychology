@@ -326,7 +326,8 @@
         </div>
       </div>
       <div>
-        <form id="signupForm" data-lead-form="Групповая терапия (лендинг)">
+        <p class="lead-fallback">Если форма не открывается, <a href="https://t.me/Kamila_Zolotova">напишите в Telegram</a> или <a href="tel:+79099030000">позвоните</a>.</p>
+        <form id="signupForm" method="post" style="display:none" data-lead-form="Групповая терапия (лендинг)">
           <div class="form-group">
             <label for="name">Ваше имя *</label>
             <input type="text" id="name" name="name" autocomplete="name" placeholder="Как вас зовут?" required>
@@ -336,12 +337,14 @@
             <input type="text" id="contact" name="contact" autocomplete="tel" inputmode="text" placeholder="Телефон, @username или e-mail" required>
           </div>
           <div class="form-group">
-            <label for="messenger">Мессенджер для связи</label>
+            <label for="messenger">Как вам удобнее получить ответ</label>
             <select id="messenger" name="messenger">
               <option value="">Выберите удобный способ</option>
               <option>WhatsApp</option>
               <option>Telegram</option>
-              <option>Email</option>
+              <option value="Email">Эл. почта</option>
+              <option>Звонок</option>
+              <option>MAX</option>
               <option>Другое</option>
             </select>
           </div>
@@ -354,7 +357,7 @@
           <div class="form-submit">
             <label class="lead-agree"><input type="checkbox" name="adult" required> <span>Мне есть 18 лет, и я понимаю, что после знакомства сессии платные</span></label>
                 <label class="lead-agree"><input type="checkbox" name="agree" required> <span>Даю <a href="soglasie.html" target="_blank">согласие на обработку персональных данных</a> и принимаю <a href="privacy.html" target="_blank">политику конфиденциальности</a></span></label>
-            <button type="submit">Отправить заявку</button>
+            <button disabled type="submit">Отправить заявку</button>
           </div>
         </form>
         <div class="success-msg lead-success" id="successMsg" hidden>
@@ -409,7 +412,7 @@
   });
 </script>
     <script src="js/nav.js?v=2026102402"></script>
-    <script src="js/lead-form.js?v=20261107"></script>
+    <script src="js/lead-form.js?v=20261223"></script>
     <script src="js/metrika-goals.js?v=2026102701"></script>
     <script src="js/cookie-consent.js?v=20261024"></script>
 </body>

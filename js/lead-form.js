@@ -6,12 +6,15 @@
   var me = document.currentScript && document.currentScript.src;
   var ROOT = me ? me.replace(/js\/lead-form\.js.*$/, '') : '';
 
+  function isEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+  }
+
   function isValidContact(value) {
     var v = value.trim();
     if (/^@[a-zA-Z0-9_]{4,32}$/.test(v)) return true;
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return true;
-    var digits = v.replace(/\D/g, '');
-    return /^[\d\s()+\-.]+$/.test(v) && digits.length >= 10 && digits.length <= 15;
+    if (isEmail(v)) return true;
+    return isPhone(v);
   }
 
   function isPhone(value) {
@@ -27,11 +30,12 @@
     { value: 'Telegram', label: 'Telegram', placeholder: '@username или телефон', error: 'Укажите @username в Telegram или номер телефона с кодом страны.',
       accepts: function (v) { return /^@[a-zA-Z0-9_]{4,32}$/.test(v.trim()) || isPhone(v); } },
     { value: 'WhatsApp', label: 'WhatsApp', placeholder: 'Телефон, например +7 900 000-00-00', error: PHONE_ERROR, accepts: isPhone },
+    { value: 'Email', label: 'Эл. почта', placeholder: 'name@example.com', error: 'Укажите адрес электронной почты.', accepts: isEmail },
     { value: 'MAX', label: 'MAX', placeholder: 'Телефон, например +7 900 000-00-00', error: PHONE_ERROR, accepts: isPhone }
   ];
 
   function channelOf(form) {
-    var checked = form.querySelector('input[name="messenger"]:checked');
+    var checked = form.querySelector('input[name="messenger"]:checked, select[name="messenger"]');
     if (!checked) return null;
     for (var i = 0; i < CHANNELS.length; i++) if (CHANNELS[i].value === checked.value) return CHANNELS[i];
     return null;
@@ -53,55 +57,77 @@
     document.head.appendChild(st);
   }
 
-  function showError(form, text) {
+  // Только название события, без содержимого полей и выбранного способа связи.
+  function report(name) {
+    if (typeof window.pozitivGoal === 'function') window.pozitivGoal(name);
+  }
+
+  function showError(form, text, sendFailed) {
+    report(sendFailed ? 'lead_send_error' : 'lead_validation_error');
     var box = form.querySelector('.lead-error');
     box.textContent = text;
     box.hidden = false;
   }
 
   document.querySelectorAll('form[data-lead-form]').forEach(function (form) {
+    form.addEventListener('input', function () { report('lead_start'); }, { once: true });
+    // Браузер может одновременно отметить несколько обязательных полей.
+    var reportingInvalid = false;
+    form.addEventListener('invalid', function () {
+      if (reportingInvalid) return;
+      reportingInvalid = true;
+      setTimeout(function () { reportingInvalid = false; }, 0);
+      report('lead_validation_error');
+    }, true);
     var contactInput = form.querySelector('[name="contact"]');
     var messageInput = form.querySelector('[name="message"]');
-    if (messageInput) {
-      // Вопрос обязателен: заявки «без описания» чаще всего случайные
-      messageInput.required = true;
-      var optional = messageInput.parentNode.querySelector('small');
-      if (optional) optional.remove();
-      // Пример под тему страницы задан в HTML; общий вариант — только если его нет
-      if (!messageInput.getAttribute('placeholder') || /без подробностей/.test(messageInput.placeholder)) {
-        messageInput.placeholder = 'Например: хочу разобраться, что со мной происходит';
-      }
-    }
     // Способ связи: человек сам выбирает, как ему ответить (звонок или мессенджер).
     // Выбор добавляется ко всем формам, где такого поля ещё нет.
-    var channelBox = null;
-    if (!form.querySelector('[name="messenger"]')) {
+    var channelBox = form.querySelector('select[name="messenger"]');
+    var channelSelect = channelBox;
+    if (!channelSelect) {
       injectChannelStyles();
       channelBox = document.createElement('div');
       channelBox.className = 'lead-channel';
       channelBox.innerHTML = '<span class="lead-channel-title">Как вам удобнее получить ответ</span>' +
-        '<div class="lead-channel-options" role="radiogroup">' +
+        '<div class="lead-channel-options" role="radiogroup" aria-label="Как вам удобнее получить ответ">' +
         CHANNELS.map(function (c) {
           return '<label class="lead-channel-option"><input type="radio" name="messenger" value="' + c.value + '"><span>' + c.label + '</span></label>';
         }).join('') + '</div>';
       var anchor = contactInput.closest('label, .form-group') || contactInput;
       anchor.parentNode.insertBefore(channelBox, anchor);
-      channelBox.addEventListener('change', function () {
-        var c = channelOf(form);
-        if (c) contactInput.placeholder = c.placeholder;
-        contactInput.classList.remove('lead-invalid');
-        form.querySelector('.lead-error').hidden = true;
-      });
     }
+
+    function updateContact() {
+      var c = channelOf(form);
+      if (!c) {
+        contactInput.placeholder = 'Телефон, @username или e-mail';
+        contactInput.inputMode = 'text';
+        contactInput.autocomplete = 'on';
+      } else {
+        contactInput.placeholder = c.placeholder;
+        contactInput.inputMode = c.accepts === isPhone ? 'tel' : c.value === 'Email' ? 'email' : 'text';
+        contactInput.autocomplete = c.value === 'Email' ? 'email' : c.accepts === isPhone ? 'tel' : 'on';
+      }
+      contactInput.classList.remove('lead-invalid');
+      form.querySelector('.lead-error').hidden = true;
+    }
+    channelBox.addEventListener('change', updateContact);
+    updateContact();
 
     contactInput.addEventListener('input', function () {
       contactInput.classList.remove('lead-invalid');
       form.querySelector('.lead-error').hidden = true;
     });
 
+    if (messageInput) messageInput.addEventListener('input', function () {
+      form.querySelector('.lead-error').hidden = true;
+    });
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var button = form.querySelector('[type="submit"]');
+      if (button.disabled) return;
       var field = function (name) {
         var els = form.querySelectorAll('[name="' + name + '"]');
         for (var i = 0; i < els.length; i++) {
@@ -116,8 +142,9 @@
       };
 
       var channel = channelOf(form);
-      if (channelBox && !channel) {
-        showError(form, 'Выберите, как вам удобнее получить ответ: звонок или мессенджер.');
+      if (!channel && !channelSelect) {
+        showError(form, 'Выберите, как вам удобнее получить ответ.');
+        channelBox.querySelector('input').focus();
         channelBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
         return;
       }
@@ -136,9 +163,9 @@
         return;
       }
 
-      if (messageInput && field('message').length < 5) {
+      if (messageInput && messageInput.required && !/\p{L}.*\p{L}/su.test(field('message'))) {
         messageInput.focus();
-        showError(form, 'Напишите хотя бы пару слов, с чем хотите прийти — так я пойму, как вам лучше ответить.');
+        showError(form, 'Укажите тему встречи. Можно одним словом, например «Вина».');
         return;
       }
 
@@ -183,8 +210,15 @@
           button.disabled = false;
           button.textContent = label;
           // Технический текст ошибки посетителю не показываем
-          showError(form, 'Не получилось отправить заявку. Пожалуйста, напишите мне в WhatsApp или Telegram или позвоните: +7 (909) 903-00-00.');
+          showError(form, 'Не получилось отправить заявку. Пожалуйста, напишите мне в WhatsApp или Telegram или позвоните: +7 (909) 903-00-00.', true);
         });
     });
+
+    // Показываем форму только после установки обработчика отправки.
+    if (typeof window.fetch !== 'function') return;
+    form.querySelector('[type="submit"]').disabled = false;
+    form.style.removeProperty('display');
+    var fallback = form.previousElementSibling;
+    if (fallback && fallback.classList.contains('lead-fallback')) fallback.hidden = true;
   });
 })();
