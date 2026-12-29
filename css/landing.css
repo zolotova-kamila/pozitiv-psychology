@@ -92,3 +92,34 @@
 .lp-readmore a{color:var(--accent-primary);text-decoration:none;font-weight:600;line-height:1.5}
 .lp-readmore a::before{content:'→ ';font-weight:400}
 .lp-readmore a:hover{text-decoration:underline}
+
+/* Выбор формата консультации на странице отношений */
+.meeting-prompt{font:600 1rem/1.5 Montserrat,sans-serif;margin-bottom:.65rem}
+.meeting-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meeting-actions a{position:relative;background:var(--accent-primary);color:#fff;text-decoration:none;padding:1.1rem 1rem;border-radius:var(--radius-sm);transition:background .2s}
+.meeting-actions a:hover{background:#23483b}
+.meeting-actions a:focus-visible{outline:3px solid var(--accent-primary);outline-offset:3px}
+.meeting-actions strong{display:block;padding-right:1.2rem;font:600 1.05rem/1.4 Montserrat,sans-serif;margin-bottom:.25rem}
+.meeting-actions a::after{content:"→";position:absolute;right:1rem;top:.8rem;font-size:1.25rem}
+.meeting-note{margin-top:1rem;color:var(--text-secondary);line-height:1.5}
+.meeting-note a,.relationships #formats .lp-note a{color:var(--accent-primary);text-underline-offset:3px}
+.relationships #formats{scroll-margin-top:74px}
+.relationships .lead-form,.relationships .lead-intro,.relationships .lp-hero-text{min-width:0}
+.meeting-choice{font:inherit;font-size:1rem;color:var(--text-primary);background:var(--bg-primary);border:2px solid var(--border);border-radius:var(--radius-sm);width:100%;padding:.85rem}
+.meeting-choice:focus{outline:2px solid var(--accent-primary)}
+@media(max-width:768px){
+  .relationships .lead-card-top .lead-alt-top{order:2}
+  .relationships .lead-card-top{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .meeting-actions{grid-template-columns:1fr;gap:9px}
+  .meeting-actions a{padding:.75rem 1rem}
+  .meeting-actions strong{margin-bottom:0}
+  .meeting-actions a::after{top:50%;transform:translateY(-50%)}
+  .relationships .lp-hero-lead{margin-bottom:1rem}
+  .relationships .lp-hero-photo img{object-position:center 24%}
+}
+.relationships #formats .service-card{display:flex;flex-direction:column;min-width:0}
+.relationships #formats .service-price{margin-top:auto}
+@media(min-width:769px){.relationships #formats .services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.relationships #formats .service-card{padding:1.4rem}}

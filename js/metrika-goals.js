@@ -53,7 +53,7 @@
       if (host !== 'wa.me' && host !== 't.me') return;
       if (/bot$/i.test(url.pathname)) return;
       // encodeURIComponent, а не searchParams: WhatsApp показывает «+» вместо пробелов
-      var text = 'Здравствуйте! Пишу с сайта, хочу записаться на бесплатную встречу. [' + utm + ']';
+      var text = 'Здравствуйте! Пишу с сайта, хочу записаться на знакомство. [' + utm + ']';
       link.href = url.origin + url.pathname + (url.search ? url.search + '&' : '?') + 'text=' + encodeURIComponent(text);
     } catch (e) {}
   }

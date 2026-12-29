@@ -80,6 +80,14 @@
       report('lead_validation_error');
     }, true);
     var contactInput = form.querySelector('[name="contact"]');
+    var meeting = form.querySelector('[name="meeting"]');
+    if (meeting) {
+      document.querySelectorAll('a[data-meeting]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          meeting.value = link.dataset.meeting;
+        });
+      });
+    }
     var messageInput = form.querySelector('[name="message"]');
     // Способ связи: человек сам выбирает, как ему ответить (звонок или мессенджер).
     // Выбор добавляется ко всем формам, где такого поля ещё нет.
@@ -170,6 +178,9 @@
       }
 
       var source = form.getAttribute('data-lead-form');
+      if (meeting && meeting.value) {
+        source += meeting.value === 'pair' ? ' · Для пары' : ' · Индивидуально';
+      }
       if (field('source')) source += ' · узнали: ' + field('source');
       var utm = window.pozitivUtm ? window.pozitivUtm() : '';
       if (utm) source += ' · реклама: ' + utm;

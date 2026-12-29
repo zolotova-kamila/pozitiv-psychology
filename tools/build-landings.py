@@ -45,9 +45,10 @@ AFTER_SEND = 'После отправки я напишу вам в течени
 SAFETY = 'Если подавленность сильная и долгая или появляются мысли о том, что жить не хочется, пожалуйста, обратитесь к врачу. Если совсем тяжело прямо сейчас — позвоните по номеру 112 или в телефон доверия вашего города.'
 
 
-def lead_section(source, hint, ph=None, ads=False, note=None, adult=None):
+def lead_section(source, hint, ph=None, ads=False, note=None, adult=None, formats=False):
     if ads:
-        hint = ADS_HINT
+        if not formats:
+            hint = ADS_HINT
         msg_label = 'Что вас беспокоит (можно одним словом)'
         msg_ph = ph or 'Например: хочу разобраться, что со мной происходит'
         after = f'\n                <p class="lead-after">{AFTER_SEND}</p>'
@@ -55,10 +56,19 @@ def lead_section(source, hint, ph=None, ads=False, note=None, adult=None):
         msg_label = 'С каким вопросом хотите прийти (можно одним словом)'
         msg_ph = 'Можно без подробностей'
         after = ''
+    format_field = """
+                <label class="lead-field">
+                    <span>Формат консультации</span>
+                    <select name="meeting" class="meeting-choice">
+                        <option value="">Пока выбираю</option>
+                        <option value="solo">Индивидуально</option>
+                        <option value="pair">Вдвоём</option>
+                    </select>
+                </label>""" if formats else ''
     return f'''    <section class="lead-section" id="zapis">
         <div class="lead-card lead-card-top">
             <div class="lead-intro">
-                <div class="section-title">Записаться на встречу</div>
+                <div class="section-title">{'Записаться на знакомство' if formats else 'Записаться на встречу'}</div>
                 <p class="lead-hint">{hint}</p>
                 <p class="lead-note">{note or 'Знакомство — 20 минут: расскажете, с чем пришли, а я объясню, как проходит работа. Дальше сессии платные. Отвечу сама в течение суток, а встретиться, как правило, можно в течение 2–3 дней.'}</p>
             </div>
@@ -74,7 +84,7 @@ def lead_section(source, hint, ph=None, ads=False, note=None, adult=None):
             </div>
 
             <p class="lead-fallback">Если форма не открывается, <a href="https://t.me/Kamila_Zolotova">напишите в Telegram</a> или <a href="tel:+79099030000">позвоните</a>.</p>
-            <form class="lead-form" method="post" style="display:none" data-lead-form="{html.escape(source)}">
+            <form class="lead-form" method="post" style="display:none" data-lead-form="{html.escape(source)}">{format_field}
                 <label class="lead-field">
                     <span>Как к вам обращаться</span>
                     <input type="text" name="name" autocomplete="name" placeholder="Имя" required>
@@ -176,6 +186,11 @@ def page(slug, title, description, hero, body, faq=None, service=None, lead=None
         photo_html = ''
         hero_cls = 'lp-hero lp-hero-simple'
     price = f'\n                <p class="lp-hero-price">{hero["price"]}</p>' if hero.get('price') else ''
+    actions = hero.get('actions') or f'''                <div class="lp-hero-actions">
+                    <a href="#zapis" class="btn-primary">{hero.get('cta', 'Записаться на знакомство')}</a>
+                    <a href="{hero.get('second_href', 'ceny.html')}" class="btn-secondary">{hero.get('second_text', 'Цены и условия')}</a>
+                </div>'''
+    relationships = slug == 'psiholog-po-otnosheniyam.html'
     faq_block = ''
     if faq:
         faq_block = f'''
@@ -225,10 +240,10 @@ def page(slug, title, description, hero, body, faq=None, service=None, lead=None
     <link rel="stylesheet" href="css/styles.css?v=2026102703">
     <link rel="stylesheet" href="css/services.css">
     <link rel="stylesheet" href="css/lead-form.css?v=20261108">
-    <link rel="stylesheet" href="css/landing.css?v=20261108">
+    <link rel="stylesheet" href="css/landing.css?v={'20261229' if relationships else '20261108'}">
     <link rel="stylesheet" href="css/footer.css">
 </head>
-<body{' class="lp-ads"' if ads else ''}>
+<body{' class="lp-ads relationships"' if relationships else ' class="lp-ads"' if ads else ''}>
     <nav>
         <a href="index.html" class="logo">
             <img width="44" height="44" src="images/logo-kz-flat-88.webp" alt="KZ" class="logo-icon-img">
@@ -257,10 +272,7 @@ def page(slug, title, description, hero, body, faq=None, service=None, lead=None
                 <div class="lp-hero-tag">{hero['tag']}</div>
                 <h1>{hero['h1']}</h1>
                 <p class="lp-hero-lead">{hero['lead']}</p>{price}
-                <div class="lp-hero-actions">
-                    <a href="#zapis" class="btn-primary">{hero.get('cta', 'Записаться на знакомство')}</a>
-                    <a href="{hero.get('second_href', 'ceny.html')}" class="btn-secondary">{hero.get('second_text', 'Цены и условия')}</a>
-                </div>
+{actions}
             </div>{photo_html}
         </div>
     </header>
@@ -292,8 +304,8 @@ def page(slug, title, description, hero, body, faq=None, service=None, lead=None
 
     <script src="js/nav.js?v=2026102402"></script>
     <script src="js/faq.js"></script>
-    <script src="js/lead-form.js?v=20261223"></script>
-    <script src="js/metrika-goals.js?v=2026102701"></script>
+    <script src="js/lead-form.js?v={'20261229' if relationships else '20261223'}"></script>
+    <script src="js/metrika-goals.js?v={'20261229' if relationships else '2026102701'}"></script>
     <script src="js/cookie-consent.js?v={'20261106' if ads else '20261024'}"></script>
 </body>
 </html>
@@ -814,7 +826,25 @@ ot_faq = [
     ('Сколько встреч понадобится?', 'Зависит от запроса и от того, как давно длятся трудности. На первых встречах мы сформулируем цели, и я скажу, какой ориентир вижу. Решение о продолжении всегда за вами.'),
     ('Что если в отношениях есть насилие?', 'Если вам страшно за свою безопасность или вас бьют, унижают и контролируют, парная консультация не подходит: сначала нужна безопасность. Напишите мне — поговорим индивидуально. Если опасно прямо сейчас, позвоните по номеру 112.'),
 ]
-ot_body = section(f'''            <h2>Кто с вами работает</h2>
+ot_body = section(f'''            <h2>Вместе или по отдельности?</h2>
+            <div class="services-grid">
+                <div class="service-card">
+                    <h3>Консультация для пары</h3>
+                    <p>Если оба готовы участвовать, выберем один недавний спор. У каждого будет время рассказать, чего он ждал от другого и о чём хотел бы договориться.</p>
+                    <div class="service-price">7 800 ₽</div>
+                    <ul class="service-features"><li>90 минут</li><li>Стоимость за двоих</li><li>Онлайн</li></ul>
+                    <a href="#zapis" class="btn-service" data-meeting="pair">Записаться вдвоём</a>
+                </div>
+                <div class="service-card">
+                    <h3>Индивидуальная консультация</h3>
+                    <p>Можно прийти без партнёра. Обсудим, что вы хотите изменить в отношениях, где проходят ваши границы и как начать трудный разговор.</p>
+                    <div class="service-price">5 000 ₽</div>
+                    <ul class="service-features"><li>50 минут</li><li>Для взрослых</li><li>Онлайн, из любого города</li></ul>
+                    <a href="#zapis" class="btn-service" data-meeting="solo">Записаться индивидуально</a>
+                </div>
+            </div>
+            <p class="lp-note"><a href="articles/k-psihologu-vmeste-ili-odnomu.html">Как выбрать формат, если партнёр сомневается?</a> · <a href="ceny.html">Оплата и перенос</a></p>''', sid="formats", narrow=False)
+ot_body += section(f'''            <h2>Кто с вами работает</h2>
 {cards([
     ('Магистр психологии', 'Консультирую больше шести лет, работаю с парами и с отдельными людьми.'),
     ('Семейный психолог', 'Профессиональная переподготовка по семейной психологии, 340 часов. <a href="obrazovanie.html">Дипломы и документы</a>'),
@@ -827,37 +857,20 @@ ot_body = section(f'''            <h2>Кто с вами работает</h2>
 ot_body += section(f'''            <h2>Узнаёте себя?</h2>
             <p class="lp-sub">Трудности в отношениях бывают у всех. Повод обратиться к психологу — когда они повторяются и забирают силы.</p>
 {cards([
-    ('Ссоры по кругу', 'Начинается с мелочи, а заканчивается тем же спором, что и месяц назад.'),
+    ('Повторяющиеся ссоры', 'Начинается с мелочи, а заканчивается тем же спором, что и месяц назад.'),
     ('Холод и молчание', 'Вы рядом, но будто далеко: разговоры сводятся к бытовому, обиды копятся.'),
     ('Не слышим друг друга', 'Кажется, что вас не понимают, а объяснять всё снова нет сил.'),
     ('Недоверие и ревность', 'Мысли о том, что что-то не так, не отпускают, а проверки не успокаивают.'),
     ('Быть вместе или расстаться', 'Сомнения не дают жить: решение откладывается, а напряжение растёт.'),
     ('Деньги, быт, границы', 'Споры о том, кто и сколько вкладывается, как проводить время и где личное пространство.'),
 ])}''', narrow=False)
-ot_body += section(f'''            <h2>Два формата работы</h2>
-            <div class="services-grid">
-                <div class="service-card">
-                    <h3>Консультация для пары</h3>
-                    <p>Работаем вместе с обоими партнёрами: учимся говорить о важном без обвинений и находить решения, которые устраивают обоих.</p>
-                    <div class="service-price">7 800 ₽</div>
-                    <ul class="service-features"><li>90 минут</li><li>Оба партнёра на встрече</li><li>Онлайн</li></ul>
-                    <a href="#zapis" class="btn-service">Записаться</a>
-                </div>
-                <div class="service-card">
-                    <h3>Индивидуальная консультация</h3>
-                    <p>Если партнёр пока не готов или вам нужно разобраться в себе: в своих реакциях, ожиданиях и решениях.</p>
-                    <div class="service-price">5 000 ₽</div>
-                    <ul class="service-features"><li>50 минут</li><li>Для взрослых</li><li>Онлайн, из любого города</li></ul>
-                    <a href="#zapis" class="btn-service">Записаться</a>
-                </div>
-            </div>
-            <p class="lp-note">Знакомство — 20 минут: расскажете, что происходит, и мы решим, как лучше работать.</p>''', alt=True, narrow=False)
 ot_body += section(f'''            <h2>Как я работаю с отношениями</h2>
             <div class="lp-text">
                 <h3>Без поиска виноватого</h3>
                 <p>Мы не выясняем, кто прав. Смотрим, что происходит между вами: на какие слова вы реагируете, что запускает ссоры и где накапливается недосказанность.</p>
-                <h3>Учимся говорить и слышать</h3>
-                <p>Пробуем новые способы говорить о чувствах и просьбах так, чтобы партнёр мог услышать. Между встречами — небольшие упражнения в обычной жизни.</p>
+                <h3>Как это выглядит на встрече</h3>
+                <p>Например, один из вас пригласил родных на выходные, а другой рассчитывал отдохнуть вдвоём. Первый слышит «ты не любишь мою семью», второй — «мои планы опять не важны». Я попрошу каждого рассказать, в какой момент стало обидно и чего хотелось от партнёра.</p>
+                <p>Затем попробуем сформулировать конкретную просьбу. Например, «Давай сначала сверим наши планы, а потом ответим родителям». Вы сможете обсудить, подходит ли вам обоим такая договорённость.</p>
                 <h3>Решение остаётся за вами</h3>
                 <p>Я не обещаю сохранить отношения и не подталкиваю ни к сближению, ни к расставанию. Помогаю увидеть ситуацию ясно и принять решение, с которым вам будет спокойнее.</p>
                 <p>У меня есть профессиональная переподготовка по семейной психологии: подробнее — на странице <a href="obrazovanie.html">"Образование"</a>.</p>
@@ -870,8 +883,10 @@ ot_body += section(f'''            <h2>Как проходит работа</h2>
     ('Пробуем новое', 'На встречах разбираем конкретные ситуации, а между ними пробуем новые способы общаться дома.'),
     ('Подводим итоги', 'Закрепляем то, что помогло, и решаем, нужны ли ещё встречи.'),
 ])}''', alt=True)
-ot_body += section(f'''            <h2>Консультации и статьи об отношениях</h2>
+ot_body += section(f'''            <h2>До первой встречи</h2>
 {links([
+    ('articles/pervaya-vstrecha-dlya-pary.html', 'Первая встреча для пары — что спросить до оплаты'),
+    ('articles/muzhchine-trudno-govorit-o-chuvstvah.html', 'Почему мужчине трудно говорить о чувствах'),
     ('psiholog-dlya-muzhchin.html', 'Индивидуальные консультации для мужчин об отношениях'),
     ('articles/tikhaya-agressiya-kak-podavlennoe-chuvstvo-viny-razrushaet-otnosheniya-s-blizkimi-65f1.html', 'Тихая агрессия: как подавленное чувство вины разрушает отношения с близкими'),
     ('articles/emotsionalnye-kacheli-ili-lyubov-kak-otlichit-zavisimost-ot-privyazannosti-9443.html', 'Эмоциональные качели или любовь? Как отличить привязанность'),
@@ -883,10 +898,16 @@ pages['psiholog-po-otnosheniyam.html'] = page(
     'Психолог по отношениям онлайн: для пары и себя | Камила Золотова',
     'Психолог по отношениям онлайн: консультация для пары (90 минут, 7 800 ₽) и индивидуальная (50 минут, 5 000 ₽). Ссоры, холод, недоверие, сомнения «быть вместе или расстаться». Знакомство 20 минут.',
     {'tag': 'Камила Золотова · семейный психолог', 'h1': 'Психолог по отношениям онлайн',
-     'lead': 'Каждый разговор заканчивается ссорой? Разберём, с чего начинается конфликт и как говорить о важном без обвинений. Можно прийти вдвоём или самостоятельно.',
-     'price': '<strong>Знакомство 20 минут</strong> · далее 5&nbsp;000&nbsp;₽ за 50&nbsp;минут · для пары 90&nbsp;минут — 7&nbsp;800&nbsp;₽ · онлайн'},
+     'lead': 'Разговор о деньгах, близости или планах снова закончился ссорой? Разберём, в какой момент вы перестаёте слышать друг друга и как вернуться к разговору.',
+     'actions': '''                <p class="meeting-prompt">Запись на знакомство</p>
+                <div class="meeting-actions">
+                    <a href="#zapis" data-meeting="solo"><strong>Прийти без партнёра</strong><span>50 минут · 5 000 ₽</span></a>
+                    <a href="#zapis" data-meeting="pair"><strong>Прийти вдвоём</strong><span>90 минут · 7 800 ₽ за двоих</span></a>
+                </div>
+                <p class="meeting-note">Знакомство длится 20 минут. Цены указаны за последующие консультации. <a href="#formats">Как выбрать формат?</a></p>'''},
     ot_body, faq=ot_faq, photo='kamila-39.webp', preload_photo=True, ads=True,
-    lead=('Страница "Отношения"', OLD_HINT, 'Например: ссоры с партнёром'),
+    lead_kw={'formats': True, 'note': 'За 20 минут обсудим ваш вопрос и выберем формат. Дальше вы решите, нужна ли платная консультация.'},
+    lead=('Страница "Отношения"', 'Коротко укажите тему. Подробности можно оставить до встречи.', 'Например, ссоры из-за денег'),
     service=dict(service_ld('Психолог по отношениям онлайн', 'psiholog-po-otnosheniyam.html', 'Онлайн-консультации психолога по отношениям: для пары и индивидуально.'),
                  offers=[{'@type': 'Offer', 'price': '5000', 'priceCurrency': 'RUB', 'description': 'Индивидуальная консультация 50 минут; знакомство 20 минут'},
                          {'@type': 'Offer', 'price': '7800', 'priceCurrency': 'RUB', 'description': 'Консультация для пары 90 минут'}]))
@@ -1207,6 +1228,8 @@ mz_body += section(f'''            <h2>Как проходит работа</h2>
 ])}''', alt=True)
 mz_body += section(f'''            <h2>Почитать об отношениях</h2>
 {links([
+    ('articles/muzhchine-trudno-govorit-o-chuvstvah.html', 'Почему мужчине трудно говорить о чувствах'),
+    ('psiholog-po-otnosheniyam.html#formats', 'Как выбрать между индивидуальной встречей и консультацией для пары'),
     ('articles/on-eto-spetsialno-kogda-my-prinimaem-sluchaynost-za-zloy-umysel-ed33.html', '"Он это специально": когда мы принимаем случайность за злой умысел'),
     ('articles/pochemu-ya-ne-mogu-postroit-blizkie-otnosheniya-strakh-intimnosti-436a.html', 'Почему я не могу построить близкие отношения: страх интимности'),
     ('articles/kak-spravitsya-s-rasstavaniem-psikhologiya-i-strategii-preodoleniya-0920.html', 'Как справиться с расставанием: психология и стратегии преодоления'),
