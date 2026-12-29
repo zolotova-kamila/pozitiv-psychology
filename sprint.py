@@ -24,7 +24,9 @@ def prepare(mode, rev):
         old = git('show',sha+'^:'+name)
         new = git('show',sha+':'+name)
         files[name] = [digest(old),base64.b64encode(new).decode()]
-    if mode=='publish' and input('После согласования введите полный SHA '+sha+' > ')!=sha:
+    if mode=='publish':
+        print('После согласования введите полный SHA '+sha, file=sys.stderr)
+    if mode=='publish' and input()!=sha:
         sys.exit(1)
     print(json.dumps(dict(mode=mode,sha=sha,files=files)))
 
