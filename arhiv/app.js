@@ -58,16 +58,22 @@
   let archiveFilter = 'all';
   let askingHow = null; // id прогноза, по которому уточняем «как справились»
 
+  function storageWarning(message = 'Не удалось сохранить изменения. Проверьте доступ к хранилищу браузера и свободное место.') {
+    const warning = $('#storage-warning');
+    warning.textContent = message;
+    warning.hidden = false;
+  }
+
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved && Array.isArray(saved.items)) return saved;
-    } catch (e) { /* хранилище недоступно — работаем без него */ }
+    } catch (e) { storageWarning(); }
     return { items: [], demo: false };
   }
 
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* см. выше */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { storageWarning(); }
     scheduleSync();
   }
 
@@ -202,7 +208,7 @@
   }
 
   // ---------- Напоминания в Telegram ----------
-  // На сервер уходят только случайный ключ устройства и даты проверки. Текст прогнозов остаётся в браузере.
+  // Текст прогнозов остаётся в браузере.
   let remote = loadRemote(); // { key, status: 'off' | 'waiting' | 'on', since }
   let botName = null;
   let botTried = false;
@@ -222,7 +228,7 @@
     try {
       if (remote.status === 'off') localStorage.removeItem(REMIND_KEY);
       else localStorage.setItem(REMIND_KEY, JSON.stringify(remote));
-    } catch (e) { /* хранилище недоступно */ }
+    } catch (e) { storageWarning(); }
   }
 
   function newKey() {
@@ -265,12 +271,14 @@
   }
 
   async function checkLinked() {
+    const session = remote;
     const before = remoteSnapshot();
     try {
       const r = await api(`/api/status?key=${encodeURIComponent(remote.key)}`);
+      if (remote !== session) return;
       remoteError = !r.ok;
       if (r.ok && r.data.linked) { remote.status = 'on'; remote.hourDirty = true; saveRemote(); syncNow(); }
-    } catch (e) { remoteError = true; }
+    } catch (e) { if (remote !== session) return; remoteError = true; }
     if (before !== remoteSnapshot()) render();
   }
 
@@ -296,6 +304,7 @@
 
   async function syncNow() {
     if (!API || remote.status !== 'on') return;
+    const session = remote;
     const before = remoteSnapshot();
     const items = state.demo ? [] : state.items.filter((i) => !i.outcome).map((i) => ({ id: i.id, due: i.due }));
     // карта дня: час напоминания и дата последней вытянутой карты (чтобы не напоминать о том, что уже сделано)
@@ -304,6 +313,7 @@
     const daily = { hour: cards.dailyHour ?? null, drawn: cards.draws.length ? cards.draws[0].date : null, hour_set: hourSet };
     try {
       const r = await api('/api/sync', { key: remote.key, tz: -new Date().getTimezoneOffset(), items, daily });
+      if (remote !== session) return;
       if (r.status === 409) { remote = { key: null, status: 'off' }; saveRemote(); } // в боте нажали /stop
       else if (r.ok) {
         // сервер — единственный источник времени: если человек поменял его в боте, берём оттуда
@@ -312,19 +322,21 @@
         if (r.data.daily_hour === null || Number.isInteger(r.data.daily_hour)) {
           if ((cards.dailyHour ?? null) !== r.data.daily_hour) {
             cards.dailyHour = r.data.daily_hour;
-            try { localStorage.setItem(CARDS_KEY, JSON.stringify(cards)); } catch (e) { /* хранилище недоступно */ }
+            try { localStorage.setItem(CARDS_KEY, JSON.stringify(cards)); } catch (e) { storageWarning(); }
           }
         }
         saveRemote();
       }
       remoteError = !r.ok && r.status !== 409;
-    } catch (e) { remoteError = true; }
+    } catch (e) { if (remote !== session) return; remoteError = true; }
     if (before !== remoteSnapshot()) render();
   }
 
   function startLinking() {
     // ссылка открывается самим нажатием; состояние меняем чуть позже, чтобы не сорвать переход
+    const session = remote;
     setTimeout(() => {
+      if (session !== remote) return;
       remote.status = 'waiting';
       remote.since = Date.now();
       saveRemote();
@@ -392,7 +404,7 @@
           ? botLink('btn primary wide', 'Подключить Telegram')
           : h('span', { class: 'muted' }, remoteError ? '' : 'Загружаем…')),
       h('p', { class: 'fine' },
-        'Боту передаётся только ваш Telegram-идентификатор, даты проверки прогнозов, выбранное время напоминания и дата последней вытянутой карты, без текстов и ответов. Нажимая кнопку, вы соглашаетесь на их обработку для напоминаний: ',
+        'Сервис использует Telegram ID, ключ устройства, часовой пояс, идентификаторы и даты проверки прогнозов, время напоминаний и дату последней карты, без текстов и ответов. Нажимая кнопку, вы соглашаетесь на их обработку для напоминаний: ',
         h('a', { href: CONSENT_URL, target: '_blank', rel: 'noopener' }, 'условия'),
         '. Отключить можно в любой момент.'));
   }
@@ -757,7 +769,7 @@
   // ---------- Удаление всех записей (в два нажатия) ----------
   const wipe = $('#wipe');
   let wipeArmed;
-  wipe.addEventListener('click', () => {
+  wipe.addEventListener('click', async () => {
     if (!wipeArmed) {
       wipe.textContent = 'Точно удалить всё? Нажмите ещё раз';
       wipeArmed = setTimeout(() => { wipeArmed = null; wipe.textContent = 'Удалить все записи'; }, 4000);
@@ -766,9 +778,43 @@
     clearTimeout(wipeArmed);
     wipeArmed = null;
     wipe.textContent = 'Удалить все записи';
-    if (remote.status !== 'off') disconnect();
-    practice = { thoughts: [], tips: {}, topic: 'all' }; thoughtUI = null; savePractice();
-    change('Все записи удалены', () => { state = { items: [], demo: false }; });
+    const key = remote.status !== 'off' && remote.key;
+    clearTimeout(syncTimer);
+    clearTimeout(pollTimer);
+    remote = { key: null, status: 'off' };
+    remoteError = false;
+    state = { items: [], demo: false };
+    practice = { thoughts: [], tips: {}, topic: 'all' };
+    cards = { draws: [], unlocked: cards.unlocked || [] };
+    cardUI = freshCardUI();
+    thoughtUI = askingHow = null;
+    archiveFilter = 'all';
+    view = 'today';
+    form.reset();
+    hideToast();
+    $('#toast').replaceChildren();
+    const errors = [];
+    for (const name of [STORAGE_KEY, PRACTICE_KEY, REMIND_KEY, CARDS_KEY]) {
+      try {
+        if (name === CARDS_KEY && cards.unlocked.length) localStorage.setItem(name, JSON.stringify(cards));
+        else localStorage.removeItem(name);
+      } catch (e) { errors.push(name); }
+    }
+    $('#storage-warning').hidden = true;
+    if (errors.length) storageWarning('Не все данные удалось удалить из браузера. Проверьте настройки хранилища и повторите удаление.');
+    render();
+    if (!errors.length) toast('Записи удалены из браузера');
+    if (key) {
+      try {
+        const result = await api('/api/unlink', { key });
+        if (!result.ok) throw new Error('unlink failed');
+        toast('Напоминания отключены');
+      } catch (e) {
+        const warning = $('#storage-warning');
+        storageWarning((warning.hidden ? '' : warning.textContent + ' ') +
+          'Не удалось подтвердить отключение напоминаний. Отправьте боту команду /stop.');
+      }
+    }
   });
 
   // ---------- Карта тревоги ----------
@@ -800,8 +846,7 @@
       h('div', { class: 'cardfoot' }, sym, h('span', { class: 'cf-name' }, deck.name), h('span', null, `${String(card.id).padStart(2, '0')}/${deck.cards.length}`)));
   }
   const CARDS_KEY = 'arhiv-nesbyvshegosya:cards:v1';
-  const DAILY_DRAWS = 1; // сколько карт в день бесплатно; адрес с ?test отключает ограничение
-  const TEST_MODE = new URLSearchParams(location.search).has('test');
+  const DAILY_DRAWS = 1; // сколько карт в день бесплатно
   const DAILY_QUESTION = 'Что мне важно заметить сегодня?';
   const REMIND_HOURS = [8, 9, 12, 18, 21];
   const PRESET_QUESTIONS = ['Что сейчас с моей тревогой?', 'О чём она пытается меня предупредить?', 'Что мне сейчас нужно?'];
@@ -824,13 +869,13 @@
   }
 
   function saveCards() {
-    try { localStorage.setItem(CARDS_KEY, JSON.stringify(cards)); } catch (e) { /* хранилище недоступно */ }
+    try { localStorage.setItem(CARDS_KEY, JSON.stringify(cards)); } catch (e) { storageWarning(); }
     scheduleSync(); // час напоминания и дата последней карты уходят в сервис напоминаний (если подключён)
   }
 
   const cardById = (id, deckId) => deckById(deckId || 'base').cards.find((c) => c.id === id);
   const currentDeck = () => deckById(cardUI.deckId);
-  const isLocked = (deck) => deck.access === 'paid' && !TEST_MODE && !(cards.unlocked || []).includes(deck.id);
+  const isLocked = (deck) => deck.access === 'paid' && !(cards.unlocked || []).includes(deck.id);
   const currentQuestion = () => cardUI.custom.trim() || cardUI.question;
   const avg = (arr) => arr.reduce((a, b) => a + b, 0) / arr.length;
   const num = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -1153,7 +1198,7 @@
     if (cardUI.before == null) { cardUI.before = 5; cardUI.after = 5; }
     const deck = currentDeck();
     const todays = cards.draws.filter((d) => d.date === todayKey() && (d.deckId || 'base') === deck.id);
-    const dayDone = !TEST_MODE && todays.length >= DAILY_DRAWS;
+    const dayDone = todays.length >= DAILY_DRAWS;
     const questions = deck.questions || PRESET_QUESTIONS;
     const box = h('div', { class: 'card deck-card', style: deckVars(deck) },
       h('h2', null, deck.title || 'Ассоциативная карта тревоги'),
@@ -1387,7 +1432,7 @@
     return { thoughts: [], tips: {}, topic: 'all' };
   }
   function savePractice() {
-    try { localStorage.setItem(PRACTICE_KEY, JSON.stringify(practice)); } catch (e) { /* хранилище недоступно */ }
+    try { localStorage.setItem(PRACTICE_KEY, JSON.stringify(practice)); } catch (e) { storageWarning(); }
   }
 
   // Совет дня: один и тот же в течение суток; тема выбирается человеком, «Другой совет» листает дальше
